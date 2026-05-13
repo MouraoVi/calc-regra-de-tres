@@ -11,9 +11,12 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
+            min-height: 100vh;
             margin: 0;
             background-color: rgb(193, 193, 193);
+            padding: 15px;
+            /* Evita que encoste nas bordas no celular */
+            box-sizing: border-box;
         }
 
         .container {
@@ -29,6 +32,7 @@
         h2 {
             text-align: center;
             color: #333;
+            margin-top: 0;
         }
 
         .grid {
@@ -39,11 +43,23 @@
             margin-bottom: 20px;
         }
 
+        /* Span que contém o "está para" */
+        .grid span {
+            text-align: center;
+            color: #555;
+            font-size: 0.95rem;
+        }
+
         input {
+            width: 100%;
+            box-sizing: border-box;
+            /* Garante que o padding não quebre a largura */
             padding: 10px;
             border: 1px solid #ddd;
             border-radius: 6px;
             text-align: center;
+            font-size: 16px;
+            /* IMPORTANTE: Evita zoom automático no iOS/iPhone */
         }
 
         input:focus {
@@ -72,12 +88,33 @@
             border: none;
             border-radius: 6px;
             cursor: pointer;
-            font-size: 1rem;
+            font-size: 1.1rem;
+            font-weight: bold;
             transition: background 0.3s;
         }
 
         button:hover {
             background-color: #0056b3;
+        }
+
+        /* Ajustes para telas de celulares muito pequenas */
+        @media (max-width: 480px) {
+            .container {
+                padding: 1.5rem 1rem;
+            }
+
+            .grid {
+                gap: 8px;
+                /* Diminui o espaço entre colunas para caber melhor */
+            }
+
+            input {
+                padding: 8px;
+            }
+
+            .grid span {
+                font-size: 0.85rem;
+            }
         }
     </style>
 </head>
@@ -95,6 +132,7 @@
 
             <input type="number" id="valC" placeholder="Valor C">
             <span>está para</span>
+            <!-- Input readonly agora recebe o valor de X -->
             <input type="text" id="valX" class="x-field" value="X" readonly>
         </div>
 
@@ -109,20 +147,27 @@
             const c = parseFloat(document.getElementById('valC').value);
             const displayResultado = document.getElementById('valX');
 
+            // Verifica se algum campo está vazio
             if (isNaN(a) || isNaN(b) || isNaN(c)) {
-                displayResultado.innerText = "Preencha todos os campos!";
+                displayResultado.value = "Preencha tudo!"; // Corrigido de innerText para value
                 displayResultado.style.color = "#dc3545";
+                displayResultado.style.fontSize = "13px"; // Ajusta a fonte para caber a mensagem
                 return;
             }
 
+            // Impede divisão por zero
             if (a === 0) {
+                displayResultado.value = "Valor A não pode ser 0";
                 displayResultado.style.color = "#dc3545";
+                displayResultado.style.fontSize = "12px";
                 return;
             }
 
             // Lógica: (B * C) / A
             const x = (b * c) / a;
 
+            // Restaura o tamanho da fonte caso tenha sido alterado pelo erro
+            displayResultado.style.fontSize = "16px";
             displayResultado.value = x.toLocaleString('pt-BR');
             displayResultado.style.color = "#28a745";
         }
